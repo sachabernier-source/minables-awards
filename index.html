@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minables Awards 2026 — Déposez vos preuves</title>
+<meta name="description" content="Minables Awards 2026 · 31 décembre · Garage Bar, Cognac. Déposez vos photos et vidéos les plus minables de l'année.">
+<meta name="theme-color" content="#111111">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200..600&display=swap">
+<script src="assets/exifr.js"></script>
+<style>
+  :root{
+    --bg:#111; --bg2:#181614; --line:rgba(232,195,90,.22);
+    --gold1:#E8C35A; --gold2:#C98A35; --gold3:#B0581C;
+    --gold:linear-gradient(100deg,var(--gold1) 0%,#F3DC92 35%,var(--gold2) 65%,var(--gold3) 100%);
+    --txt:#F4EFE6; --mute:#A59E92; --ok:#9FCB7A; --warn:#E8B14A; --bad:#E06A55;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg);color:var(--txt);font-family:'Jost',system-ui,sans-serif;font-weight:300;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;overflow-x:hidden;position:relative}
+  /* grain papier */
+  body::before{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:50;opacity:.07;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain 1.2s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+  /* halo doré */
+  .halo{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(60vmax 40vmax at 50% -10%,rgba(232,195,90,.16),transparent 70%),
+               radial-gradient(50vmax 40vmax at 110% 110%,rgba(176,88,28,.12),transparent 70%)}
+  main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(28px,7vw,72px) 20px 80px}
+  .gold{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .caps{text-transform:uppercase;letter-spacing:.32em;font-size:12px;font-weight:400}
+
+  /* En-tête */
+  header{text-align:center;padding-bottom:40px}
+  .logo{display:block;margin:0 auto 22px;width:clamp(72px,16vw,110px);height:auto}
+  .logo-fallback{font-size:clamp(64px,14vw,96px);font-weight:200;line-height:1;margin-bottom:18px}
+  h1{font-weight:200;font-size:clamp(34px,8.5vw,64px);letter-spacing:.14em;line-height:1.05}
+  h1 small{display:block;font-size:.34em;letter-spacing:.6em;margin-top:12px;font-weight:300}
+  .meta{margin-top:26px;color:var(--txt);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}
+  .meta span{white-space:nowrap}
+  .meta span+span::before{content:"·";margin-right:18px;color:var(--gold2)}
+  @media(max-width:520px){.meta{flex-direction:column;gap:8px}.meta span+span::before{display:none}}
+
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:8px 0 40px}
+
+  /* Compte à rebours */
+  .countdown{text-align:center;margin-bottom:44px}
+  .countdown .caps{color:var(--mute)}
+  .cd{display:flex;justify-content:center;gap:clamp(14px,5vw,36px);margin-top:14px}
+  .cd div{min-width:64px}
+  .cd b{display:block;font-size:clamp(34px,9vw,52px);font-weight:200;font-variant-numeric:tabular-nums}
+  .cd i{font-style:normal;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--mute)}
+  .closed{font-size:20px;font-weight:300}
+
+  /* Carte */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid var(--line);
+    border-radius:var(--r);padding:clamp(20px,5vw,36px);backdrop-filter:blur(6px)}
+  h2{font-weight:300;font-size:clamp(22px,5vw,30px);letter-spacing:.04em;margin-bottom:8px}
+  .lead{color:var(--mute);line-height:1.6;margin-bottom:26px}
+  label.f{display:block;margin-bottom:18px}
+  label.f > span{display:block;margin-bottom:8px;color:var(--mute)}
+  input[type=text],textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;
+    color:var(--txt);font:inherit;font-weight:300;font-size:16px;padding:13px 14px;transition:border-color .2s}
+  textarea{resize:vertical;min-height:72px;line-height:1.5}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold1)}
+  ::placeholder{color:#6f6a62}
+
+  .drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border:1.5px dashed rgba(232,195,90,.45);border-radius:var(--r);padding:34px 18px;text-align:center;cursor:pointer;
+    transition:background .2s,border-color .2s;margin-bottom:8px}
+  .drop:hover,.drop.over{background:rgba(232,195,90,.06);border-color:var(--gold1)}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .drop strong{font-weight:400;font-size:18px}
+  .drop small{color:var(--mute)}
+  .drop svg{width:34px;height:34px}
+
+  /* Liste de fichiers */
+  .files{list-style:none;display:grid;gap:12px;margin:18px 0 8px}
+  .file{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;padding:12px;border-radius:12px;
+    background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
+  .file.bad{border-color:rgba(224,106,85,.4)}
+  .thumb{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#222;display:block}
+  .fname{font-size:14px;word-break:break-all;line-height:1.35}
+  .fsize{color:var(--mute);font-size:13px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin-top:6px;padding:3px 9px;border-radius:99px;
+    background:rgba(255,255,255,.06)}
+  .badge.ok{color:var(--ok)} .badge.unknown{color:var(--warn)} .badge.old{color:var(--bad)} .badge.wait{color:var(--mute)}
+  .notebtn{background:none;border:0;color:var(--gold1);font:inherit;font-size:13px;cursor:pointer;padding:6px 0 0;display:block}
+  .file textarea{margin-top:8px;min-height:56px;font-size:15px}
+  .file.bad .notebtn,.file.bad textarea{display:none}
+  .rm{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
+  .rm:hover{color:var(--txt)}
+  .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;display:none}
+  .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+  .file.sending .bar,.file.done .bar{display:block}
+  .file.done .bar i{width:100%}
+  .state{font-size:12.5px;margin-top:6px;color:var(--mute)}
+  .file.done .state{color:var(--ok)} .file.err .state{color:var(--bad)}
+
+  .summary{color:var(--mute);font-size:14px;margin:6px 0 22px;min-height:1em}
+  button.cta{width:100%;border:0;border-radius:99px;padding:17px 24px;font:inherit;font-size:15px;font-weight:500;
+    letter-spacing:.24em;text-transform:uppercase;color:#1a1208;background:var(--gold);cursor:pointer;
+    box-shadow:0 10px 30px -12px rgba(232,195,90,.6);transition:transform .15s,opacity .2s,filter .2s}
+  button.cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  button.cta:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .fine{color:var(--mute);font-size:13px;line-height:1.6;margin-top:16px;text-align:center}
+
+  /* Merci */
+  .thanks{text-align:center;padding:20px 0}
+  .thanks h2{font-size:clamp(26px,6vw,36px);margin:10px 0 12px}
+  .thanks p{color:var(--mute);line-height:1.6;margin-bottom:26px}
+  .ghost{background:none;border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:13px 24px;font:inherit;
+    letter-spacing:.2em;text-transform:uppercase;font-size:13px;cursor:pointer}
+
+  /* Infos */
+  .infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:44px}
+  .info{border-top:1px solid var(--line);padding-top:16px}
+  .info .caps{color:var(--gold1);font-size:11px}
+  .info p{margin-top:10px;line-height:1.55;color:var(--txt)}
+  footer{text-align:center;margin-top:60px;color:#6f6a62;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="halo"></div>
+<main>
+
+  <header>
+    <!-- Remplacer par le logo « M bouteille » : <img class="logo" src="assets/logo.svg" alt=""> -->
+    <div class="logo-fallback gold" aria-hidden="true">M</div>
+    <h1 class="gold">MINABLES<small>AWARDS · 2026</small></h1>
+    <div class="meta caps"><span>31 décembre 2026</span><span>21h</span><span>Garage Bar · Cognac</span></div>
+  </header>
+
+  <div class="rule"></div>
+
+  <section class="countdown" aria-live="polite">
+    <div class="caps">Fin des dépôts dans</div>
+    <div class="cd" id="cd">
+      <div><b id="cd-d">–</b><i>jours</i></div>
+      <div><b id="cd-h">–</b><i>heures</i></div>
+      <div><b id="cd-m">–</b><i>min</i></div>
+      <div><b id="cd-s">–</b><i>sec</i></div>
+    </div>
+  </section>
+
+  <section class="card" id="form-card">
+    <form id="form" novalidate>
+      <h2>Déposez vos preuves</h2>
+      <p class="lead">Photos et vidéos de 2026 uniquement. Le comité des Minables se charge du reste : catégories, nominés, sentence.
+        Personne d'autre ne verra vos fichiers avant le 31.</p>
+
+      <label class="f">
+        <span>Votre prénom</span>
+        <input type="text" id="who" autocomplete="given-name" maxlength="60" placeholder="Qui balance ?" required>
+      </label>
+
+      <div class="drop" id="drop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.3"><defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#E8C35A"/><stop offset="1" stop-color="#B0581C"/></linearGradient></defs><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+        <strong>Choisir des photos ou vidéos</strong>
+        <small>ou les glisser ici · plusieurs fichiers possibles</small>
+        <input type="file" id="pick" multiple accept="image/*,video/*,.heic,.heif,.mov,.mp4">
+      </div>
+
+      <ul class="files" id="files"></ul>
+      <div class="summary" id="summary"></div>
+
+      <label class="f" id="batch-wrap" hidden>
+        <span>Le contexte (facultatif)</span>
+        <textarea id="batch" maxlength="2000" placeholder="Qui, où, quand, et surtout pourquoi c'est minable…"></textarea>
+      </label>
+
+      <button class="cta" id="send" type="submit" disabled>Envoyer au comité</button>
+      <p class="fine">Les fichiers arrivent directement dans le dossier privé de l'organisation.<br>Gardez cette page ouverte pendant l'envoi, surtout pour les vidéos.</p>
+    </form>
+
+    <div class="thanks" id="thanks" hidden>
+      <div class="caps gold">Pièces versées au dossier</div>
+      <h2 id="thanks-title">Merci !</h2>
+      <p id="thanks-text">Le comité des Minables appréciera.</p>
+      <button class="ghost" id="again" type="button">Déposer d'autres fichiers</button>
+    </div>
+  </section>
+
+  <section class="infos">
+    <!-- Contenus à caler sur l'affiche officielle -->
+    <div class="info"><div class="caps">Le principe</div><p>Le comité élit les plus minables de l'année, à partir de vos photos et vidéos. Les catégories naîtront de ce que vous envoyez.</p></div>
+    <div class="info"><div class="caps">Dress code</div><p>Tenue chic exigée.</p></div>
+    <div class="info"><div class="caps">Le lieu</div><p>Garage Bar, Cognac.<br>Hôtel à 5 min à pied pour les nouveaux venus.</p></div>
+  </section>
+
+  <footer>Que le pire gagne</footer>
+</main>
+
+<script>
+/* ── Réglages ─────────────────────────────────────────────────────────────── */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnXh_LctJj-mP9NkYT8AHVWHgWBOzdgRHv5Zbm09H-aEEi3aKL1ChDs1gpabGUQVHo/exec';
+const DEADLINE   = new Date('2026-12-26T23:59:59+01:00');
+const YEAR       = 2026;
+const CHUNK      = 8 * 1024 * 1024;          // multiple de 256 Ko, imposé par Google
+const MAX_BYTES  = 4 * 1024 * 1024 * 1024;
+
+/* ── Compte à rebours ─────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+function tick(){
+  const ms = DEADLINE - Date.now();
+  if (ms <= 0){
+    $('cd').innerHTML = '<p class="closed gold">Les dépôts sont clos. Rendez-vous le 31.</p>';
+    $('form-card').hidden = true;
+    return;
+  }
+  const s = Math.floor(ms/1000), p = (n)=>String(n).padStart(2,'0');
+  $('cd-d').textContent = Math.floor(s/86400);
+  $('cd-h').textContent = p(Math.floor(s%86400/3600));
+  $('cd-m').textContent = p(Math.floor(s%3600/60));
+  $('cd-s').textContent = p(s%60);
+  setTimeout(tick, 1000 - Date.now()%1000);
+}
+tick();
+
+/* ── Lecture de la date dans les métadonnées ──────────────────────────────── */
+const VIDEO_EXT = /\.(mov|mp4|m4v|3gp|qt)$/i;
+const IMAGE_EXT = /\.(jpe?g|png|heic|heif|webp|gif|tiff?|dng)$/i;
+function guessType(f){
+  if (f.type) return f.type;
+  const n = f.name.toLowerCase();
+  if (/\.heic$/.test(n)) return 'image/heic';
+  if (/\.heif$/.test(n)) return 'image/heif';
+  if (/\.(mov|qt)$/.test(n)) return 'video/quicktime';
+  if (/\.(mp4|m4v)$/.test(n)) return 'video/mp4';
+  if (IMAGE_EXT.test(n)) return 'image/' + n.split('.').pop();
+  return '';
+}
+async function imageDate(file){
+  try{
+    const t = await exifr.parse(file, { pick:['DateTimeOriginal','CreateDate','DateTimeDigitized'], reviveValues:true });
+    const d = t && (t.DateTimeOriginal || t.CreateDate || t.DateTimeDigitized);
+    return d instanceof Date && !isNaN(d) ? { date:d, source:'EXIF (prise de vue)' } : null;
+  }catch(e){ return null; }
+}
+// MP4 / MOV : date de création de la boîte « mvhd » (secondes depuis 1904)
+async function videoDate(file){
+  try{
+    let off = 0;
+    while (off + 8 <= file.size){
+      const dv = new DataView(await file.slice(off, off+16).arrayBuffer());
+      let size = dv.getUint32(0);
+      const type = String.fromCharCode(dv.getUint8(4),dv.getUint8(5),dv.getUint8(6),dv.getUint8(7));
+      if (size === 1) size = Number(dv.getBigUint64(8));
+      else if (size === 0) size = file.size - off;
+      if (size < 8) return null;
+      if (type === 'moov'){
+        const buf = new Uint8Array(await file.slice(off, off + Math.min(size, 64*1024*1024)).arrayBuffer());
+        for (let i = 8; i < buf.length - 24; i++){
+          if (buf[i]===0x6d && buf[i+1]===0x76 && buf[i+2]===0x68 && buf[i+3]===0x64){   // "mvhd"
+            const v = new DataView(buf.buffer, buf.byteOffset + i + 4);
+            const secs = v.getUint8(0) === 1 ? Number(v.getBigUint64(4)) : v.getUint32(4);
+            const d = new Date((secs - 2082844800) * 1000);
+            return secs > 0 && d.getFullYear() > 2000 ? { date:d, source:'vidéo (création)' } : null;
+          }
+        }
+        return null;
+      }
+      off += size;
+    }
+  }catch(e){}
+  return null;
+}
+async function readDate(file, mime){
+  const r = mime.startsWith('video/') ? await videoDate(file) : await imageDate(file);
+  if (!r) return { status:'unknown', date:null, source:'aucune métadonnée' };
+  return { status: r.date.getFullYear() === YEAR ? 'ok' : 'old', date:r.date, source:r.source };
+}
+const fmtDate = (d) => d.toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmtSize = (b) => b > 1e9 ? (b/1e9).toFixed(1)+' Go' : b > 1e6 ? (b/1e6).toFixed(1)+' Mo' : Math.max(1,Math.round(b/1e3))+' Ko';
+
+/* ── Liste des fichiers ───────────────────────────────────────────────────── */
+let items = [];            // { id, file, mime, meta, note, el }
+let busy = false;
+let forceProxy = false;    // passe par le script Google si l'envoi direct est bloqué
+try { $('who').value = localStorage.getItem('minables-who') || ''; } catch(e){}
+
+function addFiles(list){
+  for (const file of list){
+    if (items.some(it => it.file.name === file.name && it.file.size === file.size)) continue;
+    const mime = guessType(file);
+    const it = { id: Math.random().toString(36).slice(2), file, mime, meta:null, note:'' };
+    if (!/^(image|video)\//.test(mime)) it.reject = 'Seules les photos et vidéos sont acceptées';
+    else if (file.size > MAX_BYTES) it.reject = 'Trop lourd (4 Go max)';
+    items.push(it);
+    render(it);
+    if (!it.reject) readDate(file, mime).then(m => { it.meta = m; render(it); refresh(); });
+  }
+  refresh();
+}
+
+function render(it){
+  if (!it.el){
+    it.el = document.createElement('li');
+    it.el.className = 'file';
+    it.el.innerHTML = `
+      <div class="tw"></div>
+      <div>
+        <div class="fname"></div><div class="fsize"></div>
+        <div class="badge wait">Lecture de la date…</div>
+        <button type="button" class="notebtn">+ Ajouter une note</button>
+        <textarea maxlength="2000" placeholder="Détails sur ce fichier : qui, quoi, le contexte…" hidden></textarea>
+        <div class="bar"><i></i></div><div class="state"></div>
+      </div>
+      <button type="button" class="rm" aria-label="Retirer">×</button>`;
+    const tw = it.el.querySelector('.tw');
+    const url = URL.createObjectURL(it.file);
+    if (it.mime.startsWith('video/')){
+      const v = document.createElement('video');
+      v.className = 'thumb'; v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = url + '#t=0.5';
+      tw.appendChild(v);
+    } else {
+      const img = new Image(); img.className = 'thumb'; img.alt = ''; img.src = url;
+      img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { className:'thumb' })); };
+      tw.appendChild(img);
+    }
+    it.el.querySelector('.fname').textContent = it.file.name;
+    it.el.querySelector('.fsize').textContent = fmtSize(it.file.size);
+    const ta = it.el.querySelector('textarea'), nb = it.el.querySelector('.notebtn');
+    nb.onclick = () => { ta.hidden = false; nb.hidden = true; ta.focus(); };
+    ta.oninput = () => { it.note = ta.value; };
+    it.el.querySelector('.rm').onclick = () => {
+      if (busy) return;
+      items = items.filter(x => x !== it); it.el.remove(); URL.revokeObjectURL(url); refresh();
+    };
+    $('files').appendChild(it.el);
+  }
+  const b = it.el.querySelector('.badge');
+  if (it.reject){ b.className = 'badge old'; b.textContent = '✕ ' + it.reject; it.el.classList.add('bad'); return; }
+  if (!it.meta) return;
+  const m = it.meta;
+  if (m.status === 'ok'){ b.className = 'badge ok'; b.textContent = '✓ ' + fmtDate(m.date); }
+  else if (m.status === 'old'){ b.className = 'badge old'; b.textContent = `✕ Daté de ${m.date.getFullYear()}, refusé`; it.el.classList.add('bad'); }
+  else { b.className = 'badge unknown'; b.textContent = '⚠︎ Date introuvable, le comité vérifiera'; }
+}
+
+function sendable(){ return items.filter(it => !it.reject && it.meta && it.meta.status !== 'old' && !it.sent); }
+function refresh(){
+  const ok = sendable(), pending = items.some(it => !it.reject && !it.meta);
+  const refused = items.filter(it => it.reject || (it.meta && it.meta.status === 'old')).length;
+  $('batch-wrap').hidden = items.length === 0;
+  let s = '';
+  if (ok.length) s = `${ok.length} fichier${ok.length>1?'s':''} prêt${ok.length>1?'s':''} · ${fmtSize(ok.reduce((a,it)=>a+it.file.size,0))}`;
+  if (refused) s += (s?' · ':'') + `${refused} refusé${refused>1?'s':''} (pas de ${YEAR})`;
+  $('summary').textContent = s;
+  $('send').disabled = busy || pending || ok.length === 0;
+}
+
+const drop = $('drop');
+$('pick').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ── Envoi ────────────────────────────────────────────────────────────────── */
+async function api(body){
+  const r = await fetch(SCRIPT_URL, { method:'POST', body: JSON.stringify(body) });  // text/plain : pas de pré-vol CORS
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Erreur du serveur');
+  return j;
+}
+function toBase64(blob){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1] || '');
+    fr.onerror = rej; fr.readAsDataURL(blob);
+  });
+}
+// Envoi direct navigateur → Google (avec progression fine)
+function putDirect(url, blob, start, total, onp){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    x.setRequestHeader('Content-Range', `bytes ${start}-${start+blob.size-1}/${total}`);
+    x.upload.onprogress = (e) => onp(e.loaded);
+    x.onload = () => {
+      if (x.status === 308) res({ done:false, received:start+blob.size });
+      else if (x.status === 200 || x.status === 201) res({ done:true, fileId: JSON.parse(x.responseText).id });
+      else rej(new Error('HTTP ' + x.status));
+    };
+    x.onerror = () => rej(Object.assign(new Error('direct bloqué'), { cors:true }));
+    x.send(blob);
+  });
+}
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function uploadOne(it, who, batchNote){
+  const el = it.el, bar = el.querySelector('.bar i'), st = el.querySelector('.state');
+  const total = it.file.size;
+  el.classList.add('sending'); el.classList.remove('err');
+  const setP = (n) => { const p = Math.min(100, n/total*100); bar.style.width = p+'%'; st.textContent = `Envoi… ${Math.floor(p)} %`; };
+  st.textContent = 'Préparation…';
+
+  const m = it.meta;
+  const s = await api({
+    action:'start', name:it.file.name, mimeType:it.mime, size:total, uploader:who,
+    mediaDate: m.date ? isoDate(m.date) : '', dateSource:m.source, dateStatus:m.status,
+    note:it.note.trim(), batchNote, origin: location.origin,
+  });
+  let direct = s.direct && !forceProxy, offset = 0, fileId = null, fails = 0;
+
+  while (!fileId){
+    const chunk = it.file.slice(offset, offset + CHUNK);
+    try{
+      let r;
+      if (direct){
+        r = await putDirect(s.uploadUrl, chunk, offset, total, (n) => setP(offset + n));
+      } else {
+        r = await api({ action:'chunk', uploadUrl:s.uploadUrl, start:offset, total, data: await toBase64(chunk) });
+      }
+      if (r.done) fileId = r.fileId; else offset = r.received;
+      fails = 0; setP(offset);
+    }catch(err){
+      if (direct && err.cors){ direct = false; forceProxy = true; }   // on bascule sur le relais
+      if (++fails > 5) throw err;
+      st.textContent = 'Connexion instable, nouvelle tentative…';
+      await wait(1500 * fails);
+      try{   // reprise exactement où Google s'est arrêté
+        const q = await api({ action:'chunk', uploadUrl:s.uploadUrl, start:0, total });
+        if (q.done) fileId = q.fileId; else offset = q.received;
+      }catch(e){}
+    }
+  }
+  await api({ action:'finish', fileId, uploader:who, mediaDate: m.date ? isoDate(m.date) : '',
+              dateSource:m.source, dateStatus:m.status, note:it.note.trim(), batchNote });
+  it.sent = true;
+  el.classList.remove('sending'); el.classList.add('done');
+  st.textContent = '✓ Reçu par le comité';
+}
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const who = $('who').value.trim();
+  if (!who){ $('who').focus(); $('who').placeholder = 'Il faut un prénom, quand même'; return; }
+  try { localStorage.setItem('minables-who', who); } catch(e){}
+  const queue = sendable();
+  if (!queue.length) return;
+  busy = true; refresh();
+  $('send').textContent = 'Envoi en cours…';
+  const batchNote = $('batch').value.trim();
+  let okCount = 0, errCount = 0;
+  for (const it of queue){
+    try { await uploadOne(it, who, batchNote); okCount++; }
+    catch(err){
+      errCount++; it.el.classList.remove('sending'); it.el.classList.add('err');
+      it.el.querySelector('.state').textContent = '✕ Échec : ' + err.message + ' (réessayez)';
+    }
+  }
+  busy = false;
+  $('send').textContent = 'Envoyer au comité';
+  refresh();
+  if (!errCount){
+    $('thanks-title').textContent = okCount > 1 ? `${okCount} preuves reçues, ${who}.` : `Preuve reçue, ${who}.`;
+    $('thanks-text').textContent = 'Le comité des Minables en prendra bonne note. Vous pouvez en envoyer d\'autres jusqu\'au 26 décembre.';
+    $('form').hidden = true; $('thanks').hidden = false;
+    $('form-card').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+};
+$('again').onclick = () => {
+  items.forEach(it => it.el.remove()); items = [];
+  $('batch').value = ''; $('form').hidden = false; $('thanks').hidden = true; refresh();
+};
+window.addEventListener('beforeunload', (e) => { if (busy){ e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
