@@ -126,7 +126,37 @@
   footer{text-align:center;margin-top:60px;color:#6f6a62;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){body::before{animation:none}}
+
+  /* ── DA 3D : logo en or poli + lumière atmosphérique (assets/scene3d.js) ── */
+  .scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+  .hero{display:none}
+  .has3d .halo{display:none}
+  html.has3d,.has3d body{background:#040302}
+  .hero3d .affiche{display:none}
+  .hero3d .hero{display:block}
+  .logo3d{width:min(92%,410px);aspect-ratio:1/1;margin:0 auto}
+  .titre{display:block;width:min(100%,442px);height:auto;margin:clamp(14px,3vw,22px) auto 0;
+    opacity:0;transform:translateY(8px);transition:opacity 1.4s ease 1.6s,transform 1.4s ease 1.6s}
+  .has3d .titre{opacity:1;transform:none}
+  .has3d .card{background:linear-gradient(180deg,rgba(14,12,10,.72),rgba(10,9,8,.62));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  @media (prefers-reduced-motion:reduce){.titre{transition:none}}
 </style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script>
+/* DA 3D : on réserve la place du logo 3D si WebGL existe ; sinon (ou si la scène ne démarre pas) on garde l'affiche. */
+(function(){
+  var gl = null; try { var c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch(e){}
+  if (!gl) return;
+  document.documentElement.classList.add('hero3d');
+  setTimeout(function(){ if (!window.__m3d) document.documentElement.classList.remove('hero3d'); }, 6000);
+})();
+</script>
+<script type="module" src="assets/scene3d.js"></script>
 </head>
 <body>
 <div class="halo"></div>
@@ -135,6 +165,10 @@
   <header>
     <h1 class="sr">Minables Awards 2026 — 31 décembre 2026, 21h, Garage Bar, Cognac</h1>
     <img class="affiche" src="assets/affiche.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="1063">
+    <div class="hero">
+      <div class="logo3d" id="logo3d" aria-hidden="true"></div>
+      <img class="titre" src="assets/titre.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="190">
+    </div>
   </header>
 
   <div class="rule"></div>
@@ -479,5 +513,6 @@ $('again').onclick = () => {
 };
 window.addEventListener('beforeunload', (e) => { if (busy){ e.preventDefault(); e.returnValue = ''; } });
 </script>
+
 </body>
 </html>
