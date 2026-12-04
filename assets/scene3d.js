@@ -25,7 +25,7 @@ const NOISE = `
 /* ---------- rendu ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = QS0.get("tm") === "agx" ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.className = 'scene3d';
@@ -89,6 +89,7 @@ new RGBELoader().load('assets/studio.hdr', tex => {
   scene.environment = pm.fromEquirectangular(tex).texture;
   scene.environmentIntensity = ENV.intensity;
   tex.dispose(); pm.dispose();
+  if (typeof redraw === 'function') redraw();
 }, undefined, () => { envBaseRot = 0; });   // en cas d'échec : on garde le studio de secours
 
 /* ---------- logo : tracé exact de minable.ai ---------- */
@@ -221,17 +222,23 @@ composer.addPass(new OutputPass());
    Le logo reste au centre de la scène, vu de face (mêmes reflets que le prototype) ;
    c'est le cadrage de la caméra (setViewOffset) qui le déplace à l'endroit de l'emplacement. */
 const fovK = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+// Taille du canvas = sa taille CSS (100lvh) : sur iPhone, la barre d'adresse qui apparaît/disparaît
+// au défilement ne change pas cette hauteur, donc pas de redimensionnement (ni de saut) en plein scroll.
+let CW = 0, CH = 0;
 function place() {
   const r = slot.getBoundingClientRect();
-  const ppu = innerHeight / (fovK * camera.position.z);          // pixels par unité au plan z=0
-  const ox = r.left + r.width / 2 - innerWidth / 2, oy = r.top + r.height / 2 - innerHeight / 2;
-  camera.setViewOffset(innerWidth, innerHeight, -ox, -oy, innerWidth, innerHeight);
-  return { dx: ox / ppu, dy: -oy / ppu, k: r.width / (W0 * ppu), vis: Math.max(0, Math.min(1, r.bottom / (innerHeight * 0.6))) };
+  const ppu = CH / (fovK * camera.position.z);                   // pixels par unité au plan z=0
+  const ox = r.left + r.width / 2 - CW / 2, oy = r.top + r.height / 2 - CH / 2;
+  camera.setViewOffset(CW, CH, -ox, -oy, CW, CH);
+  return { dx: ox / ppu, dy: -oy / ppu, k: r.width / (W0 * ppu), vis: Math.max(0, Math.min(1, r.bottom / (innerHeight * 0.6))), off: r.bottom < -40 };
 }
 
 function resize() {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  const w = renderer.domElement.clientWidth || innerWidth, h = renderer.domElement.clientHeight || innerHeight;
+  if (w === CW && h === CH) return;
+  CW = w; CH = h;
+  camera.aspect = CW / CH; camera.updateProjectionMatrix();
+  renderer.setSize(CW, CH, false); composer.setSize(CW, CH);
   dustMat.uniforms.uAspect.value = camera.aspect / 1.6;
 }
 addEventListener('resize', resize); resize();
@@ -243,6 +250,7 @@ const spin = { angle: 0, vel: 0, dragging: false, lastX: 0, lastT: 0, idle: 0 };
 slot.addEventListener('pointerdown', e => {
   spin.dragging = true; spin.lastX = e.clientX; spin.lastT = performance.now(); spin.vel = 0;
   slot.setPointerCapture(e.pointerId); slot.classList.add('grabbing');
+  document.getElementById('spin-hint')?.classList.add('gone');
 });
 slot.addEventListener('pointermove', e => {
   if (!spin.dragging) return;
@@ -250,9 +258,9 @@ slot.addEventListener('pointermove', e => {
   const d = dx / slot.clientWidth * Math.PI * 1.6;               // une largeur de logo ≈ 290°
   spin.angle += d; spin.vel = d / dt * 16.7;                      // rad par image
   spin.lastX = e.clientX; spin.lastT = now;
-  if (reduced) requestAnimationFrame(frame);
+  redraw();
 });
-const release = e => { if (!spin.dragging) return; spin.dragging = false; spin.idle = 0; slot.classList.remove('grabbing'); if (performance.now() - spin.lastT > 80) spin.vel = 0; };
+const release = e => { if (!spin.dragging) return; spin.dragging = false; spin.idle = 0; slot.classList.remove('grabbing'); if (performance.now() - spin.lastT > 80) spin.vel = 0; if (reduced) { spin.angle = 0; spin.vel = 0; redraw(); } };
 slot.addEventListener('pointerup', release); slot.addEventListener('pointercancel', release);
 
 const mouse = new THREE.Vector2(), mouseT = new THREE.Vector2();
@@ -261,13 +269,25 @@ addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouseT.set
 /* ---------- boucle ---------- */
 const ease = t => 1 - Math.pow(1 - t, 4);
 const t0 = performance.now();
-document.documentElement.classList.add('has3d');
+document.documentElement.classList.add('hero3d', 'has3d');     // (ré)active l'en-tête 3D même si le module a mis du temps à charger
+
+// Si le navigateur retire le contexte WebGL (mémoire, onglet en veille longue) : retour propre à l'affiche
+let lost = false;
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); lost = true;
+  document.documentElement.classList.remove('hero3d', 'has3d');
+  renderer.domElement.style.display = 'none';
+});
 let lastNow = performance.now();
+let skip = false;
 function frame(now) {
-  const dt = Math.min((now - lastNow) / 1000, 0.1); lastNow = now; const f60 = dt * 60;
-  const t = reduced ? 2 : (now - t0) / 1000;
-  const intro = reduced ? 1 : Math.min(t / 2.8, 1), e = ease(intro);
+  if (lost) return;
   const p = place();
+  // logo hors écran : on divise la cadence par deux (batterie), la poussière reste fluide à l'œil
+  if (p.off && !reduced) { skip = !skip; if (skip) { requestAnimationFrame(frame); return; } }
+  const dt = Math.min((now - lastNow) / 1000, 0.1); lastNow = now; const f60 = dt * 60;
+  const t = reduced ? 0 : (now - t0) / 1000;
+  const intro = reduced ? 1 : Math.min(t / 2.8, 1), e = ease(intro);
   pivot.position.set(0, THREE.MathUtils.lerp(-0.35, 0, e) * p.k + Math.sin(t * 0.6) * 0.02 * p.k, 0);
   pivot.scale.setScalar(p.k);
   if (!spin.dragging) {
@@ -294,5 +314,8 @@ function frame(now) {
   if (!reduced) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (reduced) { addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true }); addEventListener('resize', () => requestAnimationFrame(frame)); }
+// mouvement réduit : image fixe, redessinée seulement quand il le faut (défilement, taille, HDRI chargée, glisser)
+let pending = false;
+function redraw() { if (!reduced || pending) return; pending = true; requestAnimationFrame(n => { pending = false; frame(n); }); }
+if (reduced) { addEventListener('scroll', redraw, { passive: true }); addEventListener('resize', redraw); }
 window.__m3d = true;

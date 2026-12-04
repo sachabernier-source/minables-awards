@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Minables Awards 2026 — Déposez vos preuves</title>
 <meta name="description" content="Minables Awards 2026 · 31 décembre · Garage Bar, Cognac. Déposez vos photos et vidéos les plus minables de l'année.">
-<meta name="theme-color" content="#1a1a1a">
+<meta name="theme-color" content="#040302">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@200..600&display=swap">
 <script src="assets/exifr.js"></script>
@@ -67,8 +67,14 @@
   input[type=text],textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;
     color:var(--txt);font:inherit;font-weight:300;font-size:16px;padding:13px 14px;transition:border-color .2s}
   textarea{resize:vertical;min-height:72px;line-height:1.5}
-  input:focus,textarea:focus{outline:none;border-color:var(--gold1)}
-  ::placeholder{color:#6f6a62}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold1);box-shadow:0 0 0 3px rgba(228,195,134,.18)}
+  :focus-visible{outline:2px solid var(--gold1);outline-offset:3px}
+  input:focus-visible,textarea:focus-visible{outline:none}
+  .drop:focus-within{border-color:var(--gold1);background:rgba(232,195,90,.06);outline:2px solid var(--gold1);outline-offset:3px}
+  .drop input:focus-visible{outline:none}
+  input[aria-invalid=true]{border-color:var(--bad)}
+  label.f > .field-err{display:block;margin:8px 0 0;color:var(--bad);font-size:14px}
+  ::placeholder{color:#8a8378}
 
   .drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     border:1.5px dashed rgba(232,195,90,.45);border-radius:var(--r);padding:34px 18px;text-align:center;cursor:pointer;
@@ -87,14 +93,14 @@
   .thumb{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#222;display:block}
   .fname{font-size:14px;word-break:break-all;line-height:1.35}
   .fsize{color:var(--mute);font-size:13px}
-  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin-top:6px;padding:3px 9px;border-radius:99px;
+  .badge{display:inline-flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.35;margin-top:6px;padding:4px 10px;border-radius:10px;
     background:rgba(255,255,255,.06)}
   .badge.ok{color:var(--ok)} .badge.unknown{color:var(--warn)} .badge.old{color:var(--bad)} .badge.wait{color:var(--mute)}
-  .notebtn{background:none;border:0;color:var(--gold1);font:inherit;font-size:13px;cursor:pointer;padding:6px 0 0;display:block}
+  .notebtn{background:none;border:0;color:var(--gold1);font:inherit;font-size:14px;cursor:pointer;padding:0;min-height:44px;display:flex;align-items:center;margin-top:2px}
   .file textarea{margin-top:8px;min-height:56px;font-size:15px}
   .file.bad .notebtn,.file.bad textarea{display:none}
-  .rm{background:none;border:0;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
-  .rm:hover{color:var(--txt)}
+  .rm{background:none;border:0;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;width:44px;height:44px;margin:-8px -8px 0 0;border-radius:10px;display:grid;place-items:center}
+  .rm:hover{color:var(--txt);background:rgba(255,255,255,.06)}
   .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden;display:none}
   .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
   .file.sending .bar,.file.done .bar{display:block}
@@ -123,12 +129,12 @@
   .info{border-top:1px solid var(--line);padding-top:16px}
   .info .caps{color:var(--gold1);font-size:11px}
   .info p{margin-top:10px;line-height:1.55;color:var(--txt)}
-  footer{text-align:center;margin-top:60px;color:#6f6a62;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+  footer{text-align:center;margin-top:60px;color:#968e81;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 
   /* ── DA 3D : logo en or poli + lumière atmosphérique (assets/scene3d.js) ── */
-  .scene3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+  .scene3d{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none;display:block}
   .hero{display:none}
   .has3d .halo{display:none}
   html.has3d,.has3d body{background:#040302}
@@ -137,10 +143,16 @@
   .logo3d{width:min(78%,380px);aspect-ratio:1/1;margin:0 auto}
   .has3d .logo3d{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
   .has3d .logo3d.grabbing{cursor:grabbing}
+  .spin-hint{display:none;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;color:var(--mute);
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:0;transition:opacity 1s ease}
+  .spin-hint svg{width:22px;height:10px;flex:none}
+  .has3d .spin-hint{display:flex;opacity:.75;transition-delay:2.8s}
+  .has3d .spin-hint.gone{opacity:0;transition-delay:0s}
   .titre{display:block;width:min(85%,410px);height:auto;margin:clamp(14px,3vw,22px) auto 0;
     opacity:0;transform:translateY(8px);transition:opacity 1.4s ease 1.6s,transform 1.4s ease 1.6s}
   .has3d .titre{opacity:1;transform:none}
   .has3d .card{background:linear-gradient(180deg,rgba(14,12,10,.72),rgba(10,9,8,.62));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  @media (max-width:700px){.has3d .card{background:rgba(12,10,9,.88);backdrop-filter:none;-webkit-backdrop-filter:none}}
   @media (prefers-reduced-motion:reduce){.titre{transition:none}}
 </style>
 <script type="importmap">
@@ -155,7 +167,7 @@
   var gl = null; try { var c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch(e){}
   if (!gl) return;
   document.documentElement.classList.add('hero3d');
-  setTimeout(function(){ if (!window.__m3d) document.documentElement.classList.remove('hero3d'); }, 6000);
+  setTimeout(function(){ if (!window.__m3d) document.documentElement.classList.remove('hero3d'); }, 10000);
 })();
 </script>
 <script type="module" src="assets/scene3d.js"></script>
@@ -168,14 +180,15 @@
     <h1 class="sr">Minables Awards 2026 — 31 décembre 2026, 21h, Garage Bar, Cognac</h1>
     <img class="affiche" src="assets/affiche.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="1063">
     <div class="hero">
-      <div class="logo3d" id="logo3d" aria-hidden="true" title="Faites tourner le logo"></div>
-      <img class="titre" src="assets/titre.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="190">
+      <div class="logo3d" id="logo3d" aria-hidden="true"></div>
+      <div class="spin-hint" id="spin-hint" aria-hidden="true"><svg viewBox="0 0 22 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 5h20M5 1 1 5l4 4M17 1l4 4-4 4"/></svg><span>Faites-le tourner</span></div>
+      <img class="titre" src="assets/titre.png" alt="" width="846" height="190">
     </div>
   </header>
 
   <div class="rule"></div>
 
-  <section class="countdown" aria-live="polite">
+  <section class="countdown" aria-label="Fin des dépôts le 26 décembre à minuit">
     <div class="caps">Fin des dépôts dans</div>
     <div class="cd" id="cd">
       <div><b id="cd-d">–</b><i>jours</i></div>
@@ -193,7 +206,8 @@
 
       <label class="f">
         <span>Votre prénom</span>
-        <input type="text" id="who" autocomplete="given-name" maxlength="60" placeholder="Qui balance ?" required>
+        <input type="text" id="who" autocomplete="given-name" maxlength="60" placeholder="Qui balance ?" required aria-describedby="who-err">
+        <span class="field-err" id="who-err" role="alert" hidden>Il faut un prénom, quand même.</span>
       </label>
 
       <div class="drop" id="drop">
@@ -218,7 +232,7 @@
 
     <div class="thanks" id="thanks" hidden>
       <div class="caps gold">Pièces versées au dossier</div>
-      <h2 id="thanks-title">Merci !</h2>
+      <h2 id="thanks-title" tabindex="-1">Merci !</h2>
       <p id="thanks-text">Le comité des Minables appréciera.</p>
       <button class="ghost" id="again" type="button">Déposer d'autres fichiers</button>
     </div>
@@ -231,7 +245,7 @@
     <div class="info"><div class="caps">Tarif</div><p>À définir une fois la liste d'invités confirmée.</p></div>
   </section>
 
-  <footer><img src="assets/logo-or.png" alt="" width="180" style="opacity:.8;display:block;margin:0 auto 18px;height:auto">Que le pire gagne</footer>
+  <footer><img src="assets/logo-or.png" alt="" width="180" height="45" style="opacity:.8;display:block;margin:0 auto 18px;height:auto">Que le pire gagne</footer>
 </main>
 
 <script>
@@ -247,7 +261,7 @@ const $ = (id) => document.getElementById(id);
 function tick(){
   const ms = DEADLINE - Date.now();
   if (ms <= 0){
-    $('cd').innerHTML = '<p class="closed gold">Les dépôts sont clos. Rendez-vous le 31.</p>';
+    $('cd').innerHTML = '<p class="closed gold" role="status">Les dépôts sont clos. Rendez-vous le 31.</p>';
     $('form-card').hidden = true;
     return;
   }
@@ -481,10 +495,11 @@ async function uploadOne(it, who, batchNote){
   st.textContent = '✓ Reçu par le comité';
 }
 
+$('who').addEventListener('input', () => { if ($('who').value.trim()){ $('who').removeAttribute('aria-invalid'); $('who-err').hidden = true; } });
 $('form').onsubmit = async (e) => {
   e.preventDefault();
   const who = $('who').value.trim();
-  if (!who){ $('who').focus(); $('who').placeholder = 'Il faut un prénom, quand même'; return; }
+  if (!who){ $('who').setAttribute('aria-invalid','true'); $('who-err').hidden = false; $('who').focus(); return; }
   try { localStorage.setItem('minables-who', who); } catch(e){}
   const queue = sendable();
   if (!queue.length) return;
@@ -506,7 +521,8 @@ $('form').onsubmit = async (e) => {
     $('thanks-title').textContent = okCount > 1 ? `${okCount} preuves reçues, ${who}.` : `Preuve reçue, ${who}.`;
     $('thanks-text').textContent = 'Le comité des Minables en prendra bonne note. Vous pouvez en envoyer d\'autres jusqu\'au 26 décembre.';
     $('form').hidden = true; $('thanks').hidden = false;
-    $('form-card').scrollIntoView({ behavior:'smooth', block:'start' });
+    $('form-card').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' });
+    $('thanks-title').focus({ preventScroll:true });
   }
 };
 $('again').onclick = () => {
