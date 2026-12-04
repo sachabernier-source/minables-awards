@@ -204,15 +204,16 @@ composer.addPass(new ShaderPass({
 }));
 composer.addPass(new OutputPass());
 
-/* ---------- le logo suit l'emplacement réservé dans l'en-tête ---------- */
+/* ---------- le logo suit l'emplacement réservé dans l'en-tête ----------
+   Le logo reste au centre de la scène, vu de face (mêmes reflets que le prototype) ;
+   c'est le cadrage de la caméra (setViewOffset) qui le déplace à l'endroit de l'emplacement. */
 const fovK = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 function place() {
   const r = slot.getBoundingClientRect();
   const ppu = innerHeight / (fovK * camera.position.z);          // pixels par unité au plan z=0
-  const x = (r.left + r.width / 2 - innerWidth / 2) / ppu;
-  const y = -(r.top + r.height / 2 - innerHeight / 2) / ppu;
-  const k = r.width / (W0 * ppu);
-  return { x, y, k, vis: Math.max(0, Math.min(1, (r.bottom) / (innerHeight * 0.6))) };
+  const ox = r.left + r.width / 2 - innerWidth / 2, oy = r.top + r.height / 2 - innerHeight / 2;
+  camera.setViewOffset(innerWidth, innerHeight, -ox, -oy, innerWidth, innerHeight);
+  return { dx: ox / ppu, dy: -oy / ppu, k: r.width / (W0 * ppu), vis: Math.max(0, Math.min(1, r.bottom / (innerHeight * 0.6))) };
 }
 
 function resize() {
@@ -233,11 +234,11 @@ function frame(now) {
   const t = reduced ? 2 : (now - t0) / 1000;
   const intro = reduced ? 1 : Math.min(t / 2.8, 1), e = ease(intro);
   const p = place();
-  pivot.position.set(p.x, p.y + THREE.MathUtils.lerp(-0.35, 0, e) * p.k + Math.sin(t * 0.6) * 0.02 * p.k, 0);
+  pivot.position.set(0, THREE.MathUtils.lerp(-0.35, 0, e) * p.k + Math.sin(t * 0.6) * 0.02 * p.k, 0);
   pivot.scale.setScalar(p.k);
   pivot.rotation.y = THREE.MathUtils.lerp(-0.8, 0, e) + Math.sin(t * 0.33) * 0.2;
   pivot.rotation.x = Math.sin(t * 0.25) * 0.05;
-  atmo.position.set(p.x * 1.9, p.y * 1.9, 0);                    // la lumière reste derrière le logo
+  dust.position.set(p.dx, p.dy, 0);                              // la poussière reste plein écran
   renderer.toneMappingExposure = THREE.MathUtils.lerp(0.02, 1, ease(Math.min(intro * 1.3, 1)));
 
   mouse.lerp(mouseT, 0.05);
