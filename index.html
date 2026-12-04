@@ -135,6 +135,8 @@
   .hero3d .affiche{display:none}
   .hero3d .hero{display:block;padding-top:clamp(48px,11vh,130px)}
   .logo3d{width:min(78%,380px);aspect-ratio:1/1;margin:0 auto}
+  .has3d .logo3d{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+  .has3d .logo3d.grabbing{cursor:grabbing}
   .titre{display:block;width:min(85%,410px);height:auto;margin:clamp(14px,3vw,22px) auto 0;
     opacity:0;transform:translateY(8px);transition:opacity 1.4s ease 1.6s,transform 1.4s ease 1.6s}
   .has3d .titre{opacity:1;transform:none}
@@ -166,7 +168,7 @@
     <h1 class="sr">Minables Awards 2026 — 31 décembre 2026, 21h, Garage Bar, Cognac</h1>
     <img class="affiche" src="assets/affiche.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="1063">
     <div class="hero">
-      <div class="logo3d" id="logo3d" aria-hidden="true"></div>
+      <div class="logo3d" id="logo3d" aria-hidden="true" title="Faites tourner le logo"></div>
       <img class="titre" src="assets/titre.png" alt="Minables Awards — 31 décembre 2026 · 21h · 3 rue de l'Isle d'Or, Cognac" width="846" height="190">
     </div>
   </header>
