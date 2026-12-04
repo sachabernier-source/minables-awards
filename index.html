@@ -109,6 +109,7 @@
   button.cta:hover{transform:translateY(-1px);filter:brightness(1.05)}
   button.cta:disabled{opacity:.35;cursor:not-allowed;transform:none}
   .fine{color:var(--mute);font-size:13px;line-height:1.6;margin-top:16px;text-align:center}
+  .legal{font-size:12px;opacity:.85;max-width:52ch;margin-inline:auto;text-wrap:pretty}
 
   /* Merci */
   .thanks{text-align:center;padding:20px 0}
@@ -175,7 +176,8 @@
       </label>
 
       <button class="cta" id="send" type="submit" disabled>Envoyer au comité</button>
-      <p class="fine">Les fichiers arrivent directement dans le dossier privé de l'organisation.<br>Gardez cette page ouverte pendant l'envoi, surtout pour les vidéos.</p>
+      <p class="fine">Gardez cette page ouverte pendant l'envoi, surtout pour les vidéos.</p>
+      <p class="fine legal">En envoyant, vous confirmez que vos fichiers ne montrent que des invités de la soirée, et rien d'intime ni de mineur. Ils restent dans un dossier privé, servent uniquement à la projection du 31 décembre devant les invités, ne seront jamais publiés en ligne et seront supprimés en janvier. Une personne qui ne veut pas apparaître peut demander le retrait d'un fichier à Sacha, sans avoir à se justifier.</p>
     </form>
 
     <div class="thanks" id="thanks" hidden>
@@ -284,6 +286,9 @@ let items = [];            // { id, file, mime, meta, note, el }
 let busy = false;
 let forceProxy = false;    // passe par le script Google si l'envoi direct est bloqué
 try { $('who').value = localStorage.getItem('minables-who') || ''; } catch(e){}
+const sig = (f) => `${f.name}|${f.size}|${f.lastModified}`;
+function sentList(){ try { return JSON.parse(localStorage.getItem('minables-sent') || '[]'); } catch(e){ return []; } }
+function markSent(f){ try { const l = sentList(); l.push(sig(f)); localStorage.setItem('minables-sent', JSON.stringify(l.slice(-500))); } catch(e){} }
 
 function addFiles(list){
   for (const file of list){
@@ -292,6 +297,7 @@ function addFiles(list){
     const it = { id: Math.random().toString(36).slice(2), file, mime, meta:null, note:'' };
     if (!/^(image|video)\//.test(mime)) it.reject = 'Seules les photos et vidéos sont acceptées';
     else if (file.size > MAX_BYTES) it.reject = 'Trop lourd (4 Go max)';
+    else if (sentList().includes(sig(file))) it.reject = 'Déjà envoyé, inutile de le renvoyer';
     items.push(it);
     render(it);
     if (!it.reject) readDate(file, mime).then(m => { it.meta = m; render(it); refresh(); });
@@ -418,7 +424,7 @@ async function uploadOne(it, who, batchNote){
       } else {
         r = await api({ action:'chunk', uploadUrl:s.uploadUrl, start:offset, total, data: await toBase64(chunk) });
       }
-      if (r.done) fileId = r.fileId; else offset = r.received;
+      if (r.done){ fileId = r.fileId; offset = total; } else offset = r.received;
       fails = 0; setP(offset);
     }catch(err){
       if (direct && err.cors){ direct = false; forceProxy = true; }   // on bascule sur le relais
@@ -427,13 +433,14 @@ async function uploadOne(it, who, batchNote){
       await wait(1500 * fails);
       try{   // reprise exactement où Google s'est arrêté
         const q = await api({ action:'chunk', uploadUrl:s.uploadUrl, start:0, total });
-        if (q.done) fileId = q.fileId; else offset = q.received;
+        if (q.done){ fileId = q.fileId; offset = total; } else offset = q.received;
       }catch(e){}
     }
   }
+  bar.style.width = '100%'; st.textContent = 'Finalisation… presque fini';
   await api({ action:'finish', fileId, uploader:who, mediaDate: m.date ? isoDate(m.date) : '',
               dateSource:m.source, dateStatus:m.status, note:it.note.trim(), batchNote });
-  it.sent = true;
+  it.sent = true; markSent(it.file);
   el.classList.remove('sending'); el.classList.add('done');
   st.textContent = '✓ Reçu par le comité';
 }
